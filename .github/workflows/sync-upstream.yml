@@ -1,0 +1,22 @@
+name: Sync fork with upstream
+
+# 每天台北時間 06:00（UTC 22:00）把上游 shibing624/ai-paper-analysis 的 main 併進本 fork 的 main。
+# 使用 GitHub 內建的 merge-upstream API：能快轉就快轉，否則建立合併 commit；有衝突時直接失敗，不會 force push。
+on:
+  schedule:
+    - cron: "0 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: github.repository == 'midilandlu/ai-paper-analysis'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge upstream main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/merge-upstream" -f branch=main
